@@ -8,6 +8,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
+          includeDependenciesRecursively: false,
           groups: [
             { name: 'chart-vendor', test: /node_modules[/\\](chart\.js|react-chartjs-2|@kurkle[/\\]color)[/\\]/ },
             { name: 'router-vendor', test: /node_modules[/\\](react-router(?:-dom)?|react-dom|react|scheduler)[/\\]/ },
