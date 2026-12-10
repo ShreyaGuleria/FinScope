@@ -342,37 +342,3 @@
 }
 
 .empty-state-card p { margin-bottom: 0.5rem; font-weight: 600; }
-
-/* ── Pagination ── */
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 0.5rem 0;
-}
-
-.pagination__btn {
-  background: var(--color-surface);
-  border: 1px solid var(--color-surface-border);
-  color: var(--color-text);
-  padding: 0.5rem 1.1rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-.pagination__btn:hover:not(:disabled) {
-  background: var(--color-surface-hover);
-  border-color: var(--color-primary);
-  color: var(--color-primary-light);
-}
-.pagination__btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-.pagination__info {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  min-width: 110px;
-  text-align: center;
-}
