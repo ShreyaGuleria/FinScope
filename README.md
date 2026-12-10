@@ -28,7 +28,7 @@ The Jest suite uses React Testing Library and jsdom. Vite writes the production 
 
 ## Deployment
 
-The [FinScope Netlify deployment](https://astounding-marshmallow-c54ac2.netlify.app/) is on a temporary project. The owner can claim the project in Netlify to keep the URL active.
+[Open the live FinScope app on Vercel](https://finscope-eval3.vercel.app/).
 
 - **Vercel** uses the Vite preset, discovers `dist/`, and reads the SPA rewrite from `vercel.json`.
 - **Netlify** uses `npm run build` as the build command and `dist` as the publish directory. Vite copies `public/_redirects` to the deploy output.
