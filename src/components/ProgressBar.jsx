@@ -38,7 +38,8 @@ export default function ProgressBar({ value, max, label, showPercent = true }) {
       <div
         className="progress-bar__track"
         role="progressbar"
-        aria-valuenow={Math.round(percent)}
+        aria-valuenow={Math.round(clampedWidth)}
+        aria-valuetext={`${Math.round(percent)}%`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label}

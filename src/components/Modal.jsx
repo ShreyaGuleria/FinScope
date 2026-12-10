@@ -92,7 +92,7 @@ export default function Modal({ isOpen, onClose, title, children, footer }) {
   if (!isOpen) return null;
 
   return ReactDOM.createPortal(
-    <div className="modal-backdrop" onClick={onClose} aria-hidden="true">
+    <div className="modal-backdrop" onClick={onClose}>
       <div
         ref={dialogRef}
         role="dialog"

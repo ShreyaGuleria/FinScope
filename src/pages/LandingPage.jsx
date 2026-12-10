@@ -177,7 +177,7 @@ function LandingPage() {
             </p>
             <p>
               This application turns scattered transactions into structured, understandable
-              financial information Â presented without noise, without unnecessary complexity,
+              financial information — presented without noise, without unnecessary complexity,
               and without subscriptions or setup friction.
             </p>
           </div>
@@ -195,7 +195,7 @@ function LandingPage() {
           <p className="reveal" style={{ transitionDelay: '80ms' }}>
             Most financial decisions are made without a clear picture of existing habits.
             Tracking your spending, even informally, can reveal patterns that are otherwise
-            invisible Â recurring subscriptions, seasonal expenses, or categories that
+            invisible — recurring subscriptions, seasonal expenses, or categories that
             consistently exceed your expectations.
           </p>
           <p className="reveal" style={{ transitionDelay: '160ms' }}>
@@ -205,7 +205,7 @@ function LandingPage() {
           </p>
           <p className="reveal" style={{ transitionDelay: '240ms' }}>
             FinScope does not tell you how to manage your money. It gives you the information
-            to make those decisions yourself Â with confidence and without guesswork.
+            to make those decisions yourself — with confidence and without guesswork.
           </p>
         </div>
         <hr className="editorial-rule" />
@@ -239,7 +239,7 @@ function LandingPage() {
           Finance,<br />Without the Friction.
         </div>
         <p className="closing-sub reveal" style={{ transitionDelay: '100ms' }}>
-          Everything you need to understand your financial life Â organized, visual, and
+          Everything you need to understand your financial life — organized, visual, and
           entirely private. No accounts, no servers, no complexity.
         </p>
         <div className="reveal" style={{ transitionDelay: '200ms' }}>
@@ -251,7 +251,7 @@ function LandingPage() {
 
       {/* Footer */}
       <footer className="landing-footer">
-        <p>FinScope Â Group 10 (PID 7) | Front End Engineering II</p>
+        <p>FinScope — Group 10 (PID 7) | Front End Engineering II</p>
       </footer>
     </div>
   );
