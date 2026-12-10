@@ -126,17 +126,16 @@ export async function getExchangeRates(force = false) {
    performed here at render time only and is never written back.
 ───────────────────────────────────────────────────────────── */
 
-/**
- * Convert an INR amount to the target currency and format for display.
- * @param {number} amountInINR
- * @param {string} currencyCode  e.g. 'USD'
- * @param {object|null} rates    exchangeRates from context (INR-based)
- * @returns {string}             formatted string e.g. "$12.50"
- */
+export function getDisplayRate(currencyCode, rates) {
+  const code = SUPPORTED_CODES.includes(currencyCode) ? currencyCode : 'INR';
+  const rate = rates?.[code];
+  return code !== 'INR' && Number.isFinite(rate) && rate > 0 ? rate : FALLBACK_RATES[code];
+}
+
+/** Convert an INR amount to the target currency and format it for display. */
 export function formatCurrency(amountInINR, currencyCode, rates) {
   const code = SUPPORTED_CODES.includes(currencyCode) ? currencyCode : 'INR';
-  const rate = rates && typeof rates[code] === 'number' ? rates[code] : (code === 'INR' ? 1 : null);
-  const converted = rate !== null ? amountInINR * rate : amountInINR;
+  const converted = amountInINR * getDisplayRate(code, rates);
 
   try {
     return new Intl.NumberFormat('en-IN', {
@@ -160,8 +159,5 @@ export function formatCurrency(amountInINR, currencyCode, rates) {
  * @returns {number}              amount in INR
  */
 export function toINR(amount, currencyCode, rates) {
-  if (!currencyCode || currencyCode === 'INR') return amount;
-  const rate = rates && typeof rates[currencyCode] === 'number' ? rates[currencyCode] : null;
-  if (!rate || rate === 0) return amount; // can't convert — keep as-is
-  return amount / rate;
+  return amount / getDisplayRate(currencyCode, rates);
 }

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useFinance } from '../context/FinanceContext';
 import Modal from '../components/Modal';
 import ProgressBar, { getProgressStatus } from '../components/ProgressBar';
-import { formatCurrency, toINR } from '../utils/currencyApi';
+import { formatCurrency, getDisplayRate, toINR } from '../utils/currencyApi';
 import { EXPENSE_CATEGORIES } from '../utils/categories';
 import './Budgets.css';
 
@@ -74,8 +74,8 @@ export default function Budgets() {
   function openModal(category) {
     setActiveCategory(category);
     const existingINR = budgets[category];
-    if (existingINR != null && existingINR > 0 && currency !== 'INR' && exchangeRates) {
-      const rate = exchangeRates[currency] ?? 1;
+    if (existingINR > 0 && currency !== 'INR') {
+      const rate = getDisplayRate(currency, exchangeRates);
       setInputValue(String((existingINR * rate).toFixed(2)));
     } else if (existingINR != null && existingINR > 0) {
       setInputValue(String(existingINR));
