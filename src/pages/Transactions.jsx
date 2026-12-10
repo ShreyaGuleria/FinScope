@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import Pagination from '../components/Pagination';
+import useDebounce from '../hooks/useDebounce';
 import TransactionCard from '../components/TransactionCard';
 import { useFinance } from '../context/FinanceContext';
 import { exportToCsv } from '../utils/exportCsv';
@@ -52,6 +54,8 @@ export default function Transactions() {
 
   /* ── Filter state ── */
   const [searchTerm, setSearchTerm]       = useState('');
+  const debouncedSearch = useDebounce(searchTerm);
+  const searchQuery = searchTerm.trim() ? debouncedSearch.trim().toLowerCase() : '';
   const [typeFilter, setTypeFilter]       = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [dateFrom, setDateFrom]           = useState('');
@@ -64,23 +68,16 @@ export default function Transactions() {
   /* ── Undo-delete state ── */
   // Holds { tx, index, timerId } for the 5-second undo window
   const [deletedItem, setDeletedItem] = useState(null);
-  // Ref so cleanup effect always has the latest value without re-running
-  const deletedItemRef = useRef(null);
-  deletedItemRef.current = deletedItem;
-
-  /* Cleanup undo timer on unmount */
   useEffect(() => {
-    return () => {
-      if (deletedItemRef.current?.timerId) {
-        clearTimeout(deletedItemRef.current.timerId);
-      }
+    if (deletedItem) return () => clearTimeout(deletedItem.timerId);
+  }, [deletedItem]);
+
+  function changeFilter(setValue) {
+    return (event) => {
+      setValue(event.target.value);
+      setCurrentPage(1);
     };
-  }, []);
-
-  /* Reset to page 1 whenever any filter changes */
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, typeFilter, categoryFilter, dateFrom, dateTo, sortOrder]);
+  }
 
   /* ─────────────────────────────────────────────
      Form helpers
@@ -234,8 +231,8 @@ export default function Transactions() {
   /* ─────────────────────────────────────────────
      Filter + Sort
   ───────────────────────────────────────────── */
-  const filteredTransactions = transactions
-    .filter((t) => t.description.toLowerCase().includes(searchTerm.toLowerCase()))
+  const filteredTransactions = useMemo(() => transactions
+    .filter((t) => t.description.toLowerCase().includes(searchQuery))
     .filter((t) => typeFilter === 'All' || t.type === typeFilter)
     .filter((t) => categoryFilter === 'All' || (t.category || 'Other') === categoryFilter)
     .filter((t) => !dateFrom || t.date >= dateFrom)
@@ -243,8 +240,8 @@ export default function Transactions() {
     .sort((a, b) =>
       sortOrder === 'newest'
         ? new Date(b.date) - new Date(a.date)
-        : new Date(a.date) - new Date(b.date)
-    );
+        : new Date(a.date) - new Date(b.date)),
+  [transactions, searchQuery, typeFilter, categoryFilter, dateFrom, dateTo, sortOrder]);
 
   /* Any filter is "active" if it's non-default, used to show Reset button */
   const hasActiveFilters =
@@ -310,9 +307,10 @@ export default function Transactions() {
             Clear all data
           </button>
           <button
+            type="button"
             className="btn-export"
-            onClick={() => exportToCsv(transactions)}
-            disabled={transactions.length === 0}
+            onClick={() => exportToCsv(filteredTransactions)}
+            disabled={filteredTransactions.length === 0 || searchQuery !== searchTerm.trim().toLowerCase()}
           >
             Export CSV
           </button>
@@ -427,22 +425,23 @@ export default function Transactions() {
           <input
             type="text"
             className="filter-input"
+            aria-label="Search descriptions"
             placeholder="Search description…"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={changeFilter(setSearchTerm)}
           />
 
           {/* Type */}
-          <select className="filter-select" value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value)}>
+          <select className="filter-select" value={typeFilter} aria-label="Filter by type"
+                  onChange={changeFilter(setTypeFilter)}>
             <option value="All">All Types</option>
             <option value="Income">Income</option>
             <option value="Expense">Expense</option>
           </select>
 
           {/* Category */}
-          <select className="filter-select" value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}>
+          <select className="filter-select" value={categoryFilter} aria-label="Filter by category"
+                  onChange={changeFilter(setCategoryFilter)}>
             <option value="All">All Categories</option>
             {CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>{cat}</option>
@@ -451,29 +450,31 @@ export default function Transactions() {
 
           {/* Date range — From */}
           <div className="filter-date-group">
-            <label className="filter-date-label">From</label>
+            <label htmlFor="filter-from" className="filter-date-label">From</label>
             <input
+              id="filter-from"
               type="date"
               className="filter-input filter-input--date"
               value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
+              onChange={changeFilter(setDateFrom)}
             />
           </div>
 
           {/* Date range — To */}
           <div className="filter-date-group">
-            <label className="filter-date-label">To</label>
+            <label htmlFor="filter-to" className="filter-date-label">To</label>
             <input
+              id="filter-to"
               type="date"
               className="filter-input filter-input--date"
               value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
+              onChange={changeFilter(setDateTo)}
             />
           </div>
 
           {/* Sort */}
-          <select className="filter-select" value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value)}>
+          <select className="filter-select" value={sortOrder} aria-label="Sort transactions"
+                  onChange={changeFilter(setSortOrder)}>
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
           </select>
@@ -544,31 +545,7 @@ export default function Transactions() {
       </div>
 
       {/* ── Pagination controls ── */}
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button
-            type="button"
-            className="pagination__btn"
-            disabled={safePage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-          >
-            ‹ Prev
-          </button>
-
-          <span className="pagination__info">
-            Page <strong>{safePage}</strong> of {totalPages}
-          </span>
-
-          <button
-            type="button"
-            className="pagination__btn"
-            disabled={safePage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-          >
-            Next ›
-          </button>
-        </div>
-      )}
+      <Pagination currentPage={safePage} totalPages={totalPages} onPageChange={setCurrentPage} />
     </div>
   );
 }
