@@ -4,7 +4,7 @@
    Conversion is DISPLAY-ONLY — stored values are always in INR.
 ───────────────────────────────────────────────────────────── */
 
-const API_URL = 'https://open.er-api.com/v6/latest/INR';
+import { exchangeApiUrl } from './exchangeConfig';
 const CACHE_KEY = 'finscope_rates_cache';
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 const FETCH_TIMEOUT_MS = 6000;
@@ -84,7 +84,7 @@ export async function getExchangeRates(force = false) {
   const timerId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const res = await fetch(API_URL, { signal: controller.signal });
+    const res = await fetch(exchangeApiUrl, { signal: controller.signal });
     clearTimeout(timerId);
 
     if (!res.ok) {
