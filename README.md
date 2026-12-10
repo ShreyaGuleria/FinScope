@@ -1,60 +1,45 @@
-# FinScope — Personal Finance Tracker
+# FinScope
 
-FinScope is a modern personal finance tracker built with React and Vite. It helps you visualize your income, track expenses, and understand your spending habits through an intuitive dashboard and interactive charts — all with data persisted locally in your browser.
+FinScope is a React and Vite personal finance tracker. Track transactions and monthly budgets, view spending insights, export filtered transactions as CSV, and use the simulator for currency conversion and investment projections. Transactions and budgets are saved in browser local storage. Amounts are stored in INR and can be displayed in INR, USD, EUR, or GBP.
 
-## Features
+## Local setup
 
-- 📊 **Dashboard with summary cards** — At-a-glance view of income, expenses, and net savings
-- 💾 **Transaction tracking with localStorage** — Your data persists between sessions without a backend
-- 🍩 **Doughnut chart visualization** — Powered by Chart.js for clear income vs. expense breakdowns
-- 🗺️ **Multi-page routing with React Router** — Smooth navigation across Dashboard, Transactions, and Summary pages
+Use Node.js 22.12 or newer and npm. From the repository root, run:
 
-## Tech Stack
-
-| Technology | Version |
-|---|---|
-| React | 19 |
-| Vite | Latest |
-| Chart.js + react-chartjs-2 | Latest |
-| React Router | v7 |
-
-## Getting Started
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/ShreyaGuleria/FinScope.git
-
-# 2. Navigate into the project directory
-cd FinScope
-
-# 3. Install dependencies
-npm install
-
-# 4. Start the development server
+```sh
+npm ci
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+Open http://localhost:5173.
 
-## Team
+For a custom exchange-rate endpoint, copy `.env.example` to `.env` and set `VITE_EXCHANGE_API_URL` to an INR-based endpoint with the same response shape as the example. The built-in URL is used when the variable is unset. Vite embeds this public value in the client build.
 
-| Name | Role |
-|---|---|
-| Member One | Frontend Development |
-| Member Two | UI/UX Design |
-| Member Three | Data & Chart Integration |
-| Member Four | Routing & State Management |
+## Tests and production build
 
-## Screenshots
+```sh
+npm test
+npm run lint -- .
+npm run build
+npm run preview
+```
 
-_Coming soon — add screenshots of Dashboard, Transactions, and Summary pages here._
+The Jest suite uses React Testing Library and jsdom. Vite writes the production site to `dist/`. In your browser’s Network tab, filter by JS and open FinScope at `/`. Navigate to Transactions to see its route chunk load, then open Dashboard to see the separate Chart.js chunk. The files are also listed under `dist/assets/`.
 
-## Contributing
+## Deployment
 
-1. Fork the repo.
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit your changes and open a Pull Request.
+[Open the live FinScope app on Vercel](https://finscope-eval3.vercel.app/).
 
-## License
+- **Vercel** uses the Vite preset, discovers `dist/`, and reads the SPA rewrite from `vercel.json`.
+- **Netlify** uses `npm run build` as the build command and `dist` as the publish directory. Vite copies `public/_redirects` to the deploy output.
 
-This project is licensed under the MIT License.
+Set `VITE_EXCHANGE_API_URL` in the host’s build environment if you need to override the default. Open `/dashboard`, `/transactions`, and `/simulator` directly after deploying to verify SPA rewrites.
+
+## Eval-III review ownership
+
+| Owner | Review scope |
+| --- | --- |
+| Shreya | Route splitting, error boundary, Jest setup, production configuration and deployment |
+| Hitakshi | Debounced search, pagination, filtered CSV export, and transaction tests |
+| Savleen | Currency display and rate sources, budgets, and insights tests |
+| Taani | Landing page typography and mobile layout, and shared component tests |

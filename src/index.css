@@ -297,3 +297,7 @@ ul, ol {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
 }
+.page-status {
+  padding: 2rem;
+  text-align: center;
+}
