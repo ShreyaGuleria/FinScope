@@ -1,8 +1,9 @@
 import { useFinance } from '../context/FinanceContext';
+import { formatCurrency } from '../utils/currencyApi';
 import './Summary.css';
 
 export default function Summary() {
-  const { transactions } = useFinance();
+  const { transactions, currency, exchangeRates } = useFinance();
 
   // Group by Month (YYYY-MM)
   const monthlyMap = transactions.reduce((acc, t) => {
@@ -41,8 +42,7 @@ export default function Summary() {
     }, {});
   const expenseCategoryData = Object.entries(expenseCategoryMap).sort((a, b) => b[1] - a[1]);
 
-  const fmt = (val) =>
-    val.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
+  const fmt = (amount) => formatCurrency(amount, currency, exchangeRates);
 
   return (
     <div className="summary-page">

@@ -81,19 +81,12 @@ export default function CurrencyWidget() {
         </span>
       );
     }
-    if (hasFailed) {
-      return (
-        <span className="currency-badge currency-badge--offline">
-          <span className="currency-badge__dot" aria-hidden="true" />
-          Update failed
-        </span>
-      );
-    }
-    const displayTime = formatCachedTime(updatedAt) || formatCachedTime(new Date().toISOString());
+    const displayTime = formatCachedTime(updatedAt);
+    const sourceLabel = { live: 'Live rates', cached: 'Cached rates', fallback: 'Fallback rates' }[source];
     return (
-      <span className="currency-badge currency-badge--live">
+      <span className={`currency-badge currency-badge--${hasFailed ? 'offline' : 'live'}`} aria-live="polite">
         <span className="currency-badge__dot" aria-hidden="true" />
-        Rates updated {displayTime}
+        {sourceLabel}{displayTime && ` · ${displayTime}`}
       </span>
     );
   }

@@ -1,4 +1,6 @@
 import React from 'react';
+import { useFinance } from '../context/FinanceContext';
+import { formatCurrency } from '../utils/currencyApi';
 import './TransactionCard.css';
 
 /* ── Inline SVG icons — no library needed ── */
@@ -32,10 +34,9 @@ export default function TransactionCard({
   onEdit,
   onDelete,
 }) {
+  const { currency, exchangeRates } = useFinance();
   const isIncome = type === 'Income';
-  const formattedAmount = isIncome
-    ? `+₹${Number(amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
-    : `-₹${Number(amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+  const formattedAmount = `${isIncome ? '+' : '-'}${formatCurrency(amount, currency, exchangeRates)}`;
 
   return (
     <div className="transaction-card">
