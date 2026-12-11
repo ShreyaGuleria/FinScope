@@ -7,11 +7,13 @@
    never becomes stale, and every entry covers a different category.
 ───────────────────────────────────────────────────────────── */
 
-/** Returns 'YYYY-MM-DD' string offset n days before today */
-function daysAgo(n) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().split('T')[0];
+/** Keep the current-month sample expenses visible even on the first day. */
+function sampleDate(today, offset) {
+  const monthsBack = Math.floor(offset / 30);
+  const day = monthsBack ? offset % 30 + 1 : Math.max(1, today.getDate() - offset);
+  const date = new Date(today.getFullYear(), today.getMonth() - monthsBack, day);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0')).join('-');
 }
 
 /**
@@ -22,10 +24,11 @@ function daysAgo(n) {
  * @returns {Array} array of transaction objects ready for the reducer
  */
 export function buildDemoTransactions() {
+  const today = new Date();
   const base = Date.now(); // base timestamp; +index guarantees uniqueness
 
   /* Raw seed data: fields used to build the final transaction objects.
-     daysAgo is the number of days before today for the transaction date. */
+     Each block of 30 offsets represents a calendar month. */
   const raw = [
     // ── Current month ──────────────────────────────────────────────
     { description: 'Monthly Salary',             amount: 65000, type: 'Income',  category: 'Salary & Paycheck', ago: 2  },
@@ -66,7 +69,7 @@ export function buildDemoTransactions() {
     amount: t.amount,
     type: t.type,
     category: t.category,
-    date: daysAgo(t.ago),   // relative date string, always fresh
+    date: sampleDate(today, t.ago),
   }));
 }
 

@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { chart } from '../utils/chartTheme'
+import { useMemo, useState } from 'react';
+import { createSearchParams, Link, useMatch } from 'react-router-dom';
 import SummaryCard from '../components/SummaryCard';
 import FinanceChart from '../components/FinanceChart';
+import Modal from '../components/Modal';
 import TransactionCard from '../components/TransactionCard';
 import { useFinance } from '../context/FinanceContext';
-import { formatCurrency, CURRENCIES } from '../utils/currencyApi';
+import { formatCurrency, getDisplayRate, CURRENCIES } from '../utils/currencyApi';
 import {
   getCategorySpendingCurrentMonth,
   getMonthlyIncomeVsExpenses,
@@ -17,6 +19,8 @@ import './Dashboard.css';
 export default function Dashboard() {
   const { transactions, budgets, deleteTransaction, currency, exchangeRates, isLoading, error } =
     useFinance();
+  const isDemo = Boolean(useMatch('/demo/*'));
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
   /* ── 1. ALL-TIME SUMMARY TOTALS ── */
   const { totalIncome, totalExpenses, netBalance } = useMemo(() => {
@@ -33,10 +37,7 @@ export default function Dashboard() {
   const fmt = (val) => formatCurrency(val, currency, exchangeRates);
 
   // Active exchange rate (INR -> active display currency)
-  const rate = useMemo(() => {
-    if (currency === 'INR' || !exchangeRates) return 1;
-    return exchangeRates[currency] ?? 1;
-  }, [currency, exchangeRates]);
+  const rate = getDisplayRate(currency, exchangeRates);
 
   const currencySymbol = useMemo(() => {
     return CURRENCIES.find((c) => c.code === currency)?.symbol || '₹';
@@ -73,6 +74,14 @@ export default function Dashboard() {
   const categorySpendingRaw = useMemo(() => {
     return getCategorySpendingCurrentMonth(transactions);
   }, [transactions]);
+  const selectedIndex = categorySpendingRaw.labels.indexOf(selectedCategory);
+  const topCategoryTransactions = selectedIndex < 0 ? [] : transactions
+    .filter((transaction) => transaction?.type === 'Expense'
+      && (transaction.category || 'Other') === selectedCategory
+      && String(transaction.date).slice(0, 7) === categorySpendingRaw.currentMonthKey
+      && Number.isFinite(Number(transaction.amount)))
+    .sort((a, b) => Number(b.amount) - Number(a.amount))
+    .slice(0, 3);
 
   // Chart 2: Last 6 months income vs expenses (0 for empty months, not skipped)
   const monthlyIncomeExpensesRaw = useMemo(() => {
@@ -104,7 +113,7 @@ export default function Dashboard() {
         {
           data: convertedData,
           backgroundColor: getCategoryColors(categorySpendingRaw.labels),
-          borderColor: '#0a1428',
+          borderColor: chart.edge,
           borderWidth: 2,
           hoverOffset: 6,
         },
@@ -115,23 +124,19 @@ export default function Dashboard() {
   const categoryChartOptions = useMemo(() => {
     return {
       responsive: true,
+      animation: false,
       maintainAspectRatio: false,
+      events: ['mousemove', 'mouseout', 'pointerup'],
+      onClick: (event, [slice]) => {
+        if (slice && event.native.button === 0) setSelectedCategory(categorySpendingRaw.labels[slice.index]);
+      },
       plugins: {
-        legend: {
-          position: 'bottom',
-          labels: {
-            color: '#94a3b8',
-            font: { family: "'Manrope', sans-serif", size: 12, weight: 500 },
-            padding: 14,
-            usePointStyle: true,
-            pointStyle: 'circle',
-          },
-        },
+        legend: { display: false },
         tooltip: {
-          backgroundColor: 'rgba(11, 21, 48, 0.95)',
-          titleColor: '#ffffff',
-          bodyColor: '#cbd5e1',
-          borderColor: 'rgba(100, 140, 255, 0.2)',
+          backgroundColor: chart.edge,
+          titleColor: chart.text,
+          bodyColor: chart.label,
+          borderColor: chart.grid,
           borderWidth: 1,
           padding: 12,
           titleFont: { family: "'Manrope', sans-serif", weight: 700 },
@@ -148,7 +153,7 @@ export default function Dashboard() {
       },
       cutout: '65%',
     };
-  }, [formatMoney]);
+  }, [categorySpendingRaw.labels, formatMoney]);
 
   // Chart 2 (Grouped Bar) Configuration
   const barChartData = useMemo(() => {
@@ -165,7 +170,7 @@ export default function Dashboard() {
         {
           label: 'Income',
           data: convertedIncome,
-          backgroundColor: '#10b981',
+          backgroundColor: chart.mint,
           borderRadius: 4,
           borderSkipped: false,
           barPercentage: 0.65,
@@ -174,7 +179,7 @@ export default function Dashboard() {
         {
           label: 'Expenses',
           data: convertedExpenses,
-          backgroundColor: '#f43f5e',
+          backgroundColor: chart.coral,
           borderRadius: 4,
           borderSkipped: false,
           barPercentage: 0.65,
@@ -187,13 +192,14 @@ export default function Dashboard() {
   const barChartOptions = useMemo(() => {
     return {
       responsive: true,
+      animation: false,
       maintainAspectRatio: false,
       plugins: {
         legend: {
           position: 'top',
           align: 'end',
           labels: {
-            color: '#94a3b8',
+            color: chart.label,
             font: { family: "'Manrope', sans-serif", size: 12, weight: 600 },
             usePointStyle: true,
             pointStyle: 'circle',
@@ -201,10 +207,10 @@ export default function Dashboard() {
           },
         },
         tooltip: {
-          backgroundColor: 'rgba(11, 21, 48, 0.95)',
-          titleColor: '#ffffff',
-          bodyColor: '#cbd5e1',
-          borderColor: 'rgba(100, 140, 255, 0.2)',
+          backgroundColor: chart.edge,
+          titleColor: chart.text,
+          bodyColor: chart.label,
+          borderColor: chart.grid,
           borderWidth: 1,
           padding: 12,
           titleFont: { family: "'Manrope', sans-serif", weight: 700 },
@@ -219,14 +225,14 @@ export default function Dashboard() {
       },
       scales: {
         x: {
-          grid: { color: 'rgba(100, 140, 255, 0.06)' },
-          ticks: { color: '#8899b8', font: { family: "'Manrope', sans-serif", size: 11 } },
+          grid: { color: chart.grid },
+          ticks: { color: chart.label, font: { family: "'Manrope', sans-serif", size: 12 } },
         },
         y: {
-          grid: { color: 'rgba(100, 140, 255, 0.06)' },
+          grid: { color: chart.grid },
           ticks: {
-            color: '#8899b8',
-            font: { family: "'Manrope', sans-serif", size: 11 },
+            color: chart.label,
+            font: { family: "'Manrope', sans-serif", size: 12 },
             callback: (val) => formatCompactTick(val),
           },
         },
@@ -246,16 +252,16 @@ export default function Dashboard() {
         {
           label: 'Net Balance',
           data: convertedNet,
-          borderColor: '#3b82f6',
-          backgroundColor: 'rgba(59, 130, 246, 0.12)',
-          borderWidth: 3,
-          pointBackgroundColor: '#3b82f6',
-          pointBorderColor: '#0a1428',
+          borderColor: chart.ice,
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          pointBackgroundColor: chart.ice,
+          pointBorderColor: chart.edge,
           pointBorderWidth: 2,
           pointRadius: 5,
           pointHoverRadius: 7,
           tension: 0.3,
-          fill: true,
+          fill: false,
         },
       ],
     };
@@ -264,16 +270,17 @@ export default function Dashboard() {
   const lineChartOptions = useMemo(() => {
     return {
       responsive: true,
+      animation: false,
       maintainAspectRatio: false,
       plugins: {
         legend: {
           display: false,
         },
         tooltip: {
-          backgroundColor: 'rgba(11, 21, 48, 0.95)',
-          titleColor: '#ffffff',
-          bodyColor: '#cbd5e1',
-          borderColor: 'rgba(100, 140, 255, 0.2)',
+          backgroundColor: chart.edge,
+          titleColor: chart.text,
+          bodyColor: chart.label,
+          borderColor: chart.grid,
           borderWidth: 1,
           padding: 12,
           titleFont: { family: "'Manrope', sans-serif", weight: 700 },
@@ -288,14 +295,14 @@ export default function Dashboard() {
       },
       scales: {
         x: {
-          grid: { color: 'rgba(100, 140, 255, 0.06)' },
-          ticks: { color: '#8899b8', font: { family: "'Manrope', sans-serif", size: 11 } },
+          grid: { color: chart.grid },
+          ticks: { color: chart.label, font: { family: "'Manrope', sans-serif", size: 12 } },
         },
         y: {
-          grid: { color: 'rgba(100, 140, 255, 0.06)' },
+          grid: { color: chart.grid },
           ticks: {
-            color: '#8899b8',
-            font: { family: "'Manrope', sans-serif", size: 11 },
+            color: chart.label,
+            font: { family: "'Manrope', sans-serif", size: 12 },
             callback: (val) => formatCompactTick(val),
           },
         },
@@ -334,9 +341,10 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <Link to="/transactions" className="btn-add-quick">
-          + Add Transaction
-        </Link>
+        <div className="dashboard-header__actions">
+          {!isDemo && <Link to="/demo/dashboard" className="btn-view-all">Start demo tour</Link>}
+          <Link to="../transactions" className="btn-add-quick">+ Add Transaction</Link>
+        </div>
       </div>
 
       {/* ── Summary Cards Row ── */}
@@ -373,11 +381,6 @@ export default function Dashboard() {
         <div className="insights-grid">
           {smartInsights.map((insight, idx) => (
             <div key={idx} className={`insight-card insight-card--${insight.type}`}>
-              <div className="insight-card__icon" aria-hidden="true">
-                {insight.type === 'success' && '🟢'}
-                {(insight.type === 'warning' || insight.type === 'danger') && '⚠️'}
-                {insight.type === 'info' && '💡'}
-              </div>
               <div className="insight-card__content">
                 <span className="insight-card__type-tag">
                   {insight.type === 'danger' ? 'Alert' : insight.type.toUpperCase()}
@@ -392,11 +395,8 @@ export default function Dashboard() {
       {/* ── Visual Analytics Section ── */}
       {transactions.length === 0 ? (
         <div className="empty-dashboard-chart">
-          <div className="empty-chart-icon" aria-hidden="true">
-            📊
-          </div>
           <p className="empty-chart-text">Add a transaction to see charts</p>
-          <Link to="/transactions" className="btn-add-quick">
+          <Link to="../transactions" className="btn-add-quick">
             + Add Transaction
           </Link>
         </div>
@@ -409,9 +409,9 @@ export default function Dashboard() {
               <div className="chart-card-header">
                 <div className="chart-card-titles">
                   <h2 className="chart-card-title">Spending by Category</h2>
-                  <p className="chart-card-subtitle">
-                    Expenses for {categorySpendingRaw.currentMonthLabel}
-                  </p>
+                  {categorySpendingRaw.total !== 0 && (
+                    <p className="chart-card-subtitle">Select a slice or category to see its top expenses.</p>
+                  )}
                 </div>
                 <span className="chart-badge chart-badge--month">
                   {categorySpendingRaw.currentMonthLabel}
@@ -422,7 +422,7 @@ export default function Dashboard() {
                 {categorySpendingRaw.total === 0 ? (
                   <div className="empty-chart-inline">
                     <p>No expenses recorded for this month.</p>
-                    <Link to="/transactions" className="btn-text-link">
+                    <Link to="../transactions" className="btn-text-link">
                       + Record an expense
                     </Link>
                   </div>
@@ -434,6 +434,19 @@ export default function Dashboard() {
                   />
                 )}
               </div>
+              {categorySpendingRaw.total !== 0 && (
+                <ul className="chart-category-list" aria-label="Spending categories">
+                  {categorySpendingRaw.labels.map((category, index) => (
+                    <li key={category}>
+                      <button type="button" aria-haspopup="dialog" onClick={() => setSelectedCategory(category)}>
+                        <span className="chart-category-list__dot" aria-hidden="true"
+                          style={{ background: categoryChartData.datasets[0].backgroundColor[index] }} />
+                        {category}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {/* Chart 2: Income vs Expenses (Last 6 Months) */}
@@ -486,7 +499,7 @@ export default function Dashboard() {
         <div className="section-header-inline">
           <h2 className="section-title">Recent Activity</h2>
 
-          <Link to="/transactions" className="btn-view-all">
+          <Link to="../transactions" className="btn-view-all">
             View All →
           </Link>
         </div>
@@ -512,6 +525,34 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      {selectedIndex >= 0 && (
+        <Modal
+          isOpen
+          title={selectedCategory}
+          onClose={() => setSelectedCategory(null)}
+          footer={(
+            <Link className="btn-add-quick" to={{
+              pathname: '../transactions',
+              search: `?${createSearchParams({ category: selectedCategory })}`,
+              hash: '#transaction-filters',
+            }}>
+              View all transactions
+            </Link>
+          )}
+        >
+          <p>{categorySpendingRaw.currentMonthLabel} spending</p>
+          <p className="category-drilldown__total">{fmt(categorySpendingRaw.data[selectedIndex])}</p>
+          <h3>Top transactions this month</h3>
+          <ul className="category-drilldown__list">
+            {topCategoryTransactions.map((transaction) => (
+              <li key={transaction.id}>
+                <span>{transaction.description}</span>
+                <strong>{fmt(transaction.amount)}</strong>
+              </li>
+            ))}
+          </ul>
+        </Modal>
+      )}
     </div>
   );
 }

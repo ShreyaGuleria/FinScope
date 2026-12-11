@@ -113,8 +113,8 @@ function LandingPage() {
       {/* Navigation */}
       <nav className="landing-nav">
         <div className="landing-logo">
-          <span className="landing-logo__mark">F</span>
-          <span className="landing-logo__text">FinScope</span>
+          <span className="landing-logo__mark" aria-hidden="true" />
+          <span className="landing-logo__text">Fin<span className="brand-accent">Scope</span></span>
         </div>
         <div className="landing-nav-links">
           <Link to="/dashboard" className="btn-secondary">Open Dashboard</Link>
@@ -124,14 +124,15 @@ function LandingPage() {
 
       {/* Hero */}
       <main className="hero-section">
+        <div className="hero-art" aria-hidden="true">
+          <span className="hero-art__detail" />
+        </div>
         <div className="hero-eyebrow">Personal Finance Tracker</div>
         <h1 className="hero-title">
-          Track. Organize.<br />
-          <span className="hero-title--accent">Understand.</span>
+          <img src="/finscope-display.svg" width="1110" height="260" alt="FinScope" />
         </h1>
         <p className="hero-subtitle">
-          Take complete control of your income, expenses, and savings.
-          FinScope gives you the clarity to make better financial decisions, every day.
+          Track income and expenses, set monthly budgets, and see how your savings could grow.
         </p>
         <div className="hero-actions">
           <Link to="/dashboard" className="btn-hero-primary" id="hero-cta-dashboard">
@@ -140,6 +141,7 @@ function LandingPage() {
           <Link to="/transactions" className="btn-hero-secondary" id="hero-cta-transactions">
             Add Transaction
           </Link>
+          <Link to="/demo/dashboard" className="btn-hero-secondary">Start demo tour</Link>
         </div>
       </main>
 
@@ -236,11 +238,10 @@ function LandingPage() {
       {/* Section D: Closing CTA */}
       <section className="editorial-section editorial-section--closing" aria-label="Call to action">
         <div className="closing-headline reveal">
-          Finance,<br />Without the Friction.
+          Start with<br />one transaction.
         </div>
         <p className="closing-sub reveal" style={{ transitionDelay: '100ms' }}>
-          Everything you need to understand your financial life — organized, visual, and
-          entirely private. No accounts, no servers, no complexity.
+          Your records stay in this browser. No account needed.
         </p>
         <div className="reveal" style={{ transitionDelay: '200ms' }}>
           <Link to="/dashboard" className="btn-hero-primary" id="closing-cta-dashboard">

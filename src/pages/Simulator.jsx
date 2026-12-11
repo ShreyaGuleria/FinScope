@@ -1,3 +1,4 @@
+import { chart } from '../utils/chartTheme'
 import { useState, useMemo } from 'react';
 import 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
@@ -290,28 +291,28 @@ export default function Simulator() {
         {
           label: 'Total Invested',
           data: breakdown.map((d) => d.invested),
-          borderColor: '#3b82f6', // FinScope Blue
-          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderColor: chart.ice,
+          backgroundColor: 'transparent',
           borderWidth: 2,
-          pointBackgroundColor: '#3b82f6',
-          pointBorderColor: '#0b1530',
+          pointBackgroundColor: chart.ice,
+          pointBorderColor: chart.edge,
           pointRadius: breakdown.length > 25 ? 2 : 4,
           pointHoverRadius: 6,
           tension: 0.25,
-          fill: true,
+          fill: false,
         },
         {
           label: 'Projected Value',
           data: breakdown.map((d) => d.projected),
-          borderColor: '#10b981', // Emerald Green
-          backgroundColor: 'rgba(16, 185, 129, 0.12)',
-          borderWidth: 3,
-          pointBackgroundColor: '#10b981',
-          pointBorderColor: '#0b1530',
+          borderColor: chart.mint,
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          pointBackgroundColor: chart.mint,
+          pointBorderColor: chart.edge,
           pointRadius: breakdown.length > 25 ? 2 : 4,
           pointHoverRadius: 6,
           tension: 0.25,
-          fill: true,
+          fill: false,
         },
       ],
     };
@@ -320,6 +321,7 @@ export default function Simulator() {
   const chartOptions = useMemo(() => {
     return {
       responsive: true,
+      animation: false,
       maintainAspectRatio: false,
       interaction: {
         mode: 'index',
@@ -330,7 +332,7 @@ export default function Simulator() {
           position: 'top',
           align: 'end',
           labels: {
-            color: '#94a3b8',
+            color: chart.label,
             font: {
               family: "'Manrope', sans-serif",
               size: 12,
@@ -342,10 +344,10 @@ export default function Simulator() {
           },
         },
         tooltip: {
-          backgroundColor: 'rgba(11, 21, 48, 0.95)',
-          titleColor: '#ffffff',
-          bodyColor: '#cbd5e1',
-          borderColor: 'rgba(100, 140, 255, 0.2)',
+          backgroundColor: chart.edge,
+          titleColor: chart.text,
+          bodyColor: chart.label,
+          borderColor: chart.grid,
           borderWidth: 1,
           padding: 12,
           titleFont: { family: "'Manrope', sans-serif", weight: 700, size: 13 },
@@ -361,20 +363,20 @@ export default function Simulator() {
       scales: {
         x: {
           grid: {
-            color: 'rgba(100, 140, 255, 0.06)',
+            color: chart.grid,
           },
           ticks: {
-            color: '#8899b8',
-            font: { family: "'Manrope', sans-serif", size: 11 },
+            color: chart.label,
+            font: { family: "'Manrope', sans-serif", size: 12 },
           },
         },
         y: {
           grid: {
-            color: 'rgba(100, 140, 255, 0.06)',
+            color: chart.grid,
           },
           ticks: {
-            color: '#8899b8',
-            font: { family: "'Manrope', sans-serif", size: 11 },
+            color: chart.label,
+            font: { family: "'Manrope', sans-serif", size: 12 },
             callback: (value) => {
               // Concise axis labels e.g. 50k, 100k, 1M, 1Cr
               if (value >= 10000000) return `${(value / 10000000).toFixed(1)}Cr`;
@@ -410,9 +412,6 @@ export default function Simulator() {
             }`}
             onClick={() => setActiveTab('converter')}
           >
-            <span className="tab-icon" aria-hidden="true">
-              💱
-            </span>
             <span>Currency Converter</span>
           </button>
 
@@ -425,9 +424,6 @@ export default function Simulator() {
             }`}
             onClick={() => setActiveTab('projection')}
           >
-            <span className="tab-icon" aria-hidden="true">
-              📈
-            </span>
             <span>Savings Projection</span>
           </button>
         </div>
@@ -738,7 +734,7 @@ export default function Simulator() {
 
               <div className="stat-card">
                 <span className="stat-label">Total Interest Earned</span>
-                <span className="stat-value" style={{ color: '#60a5fa' }}>
+                <span className="stat-value" style={{ color: chart.ice }}>
                   {formatDisplayAmount(projectionResults.totalInterest, currency)}
                 </span>
                 <span className="stat-subtext">
@@ -773,7 +769,7 @@ export default function Simulator() {
               {/* Viva Explanation Box */}
               <div className="formula-explainer-card">
                 <div className="formula-title">
-                  💡 Mathematical Foundation (Compounding Formula):
+                  Mathematical Foundation (Compounding Formula):
                 </div>
                 <div className="formula-code">
                   Final Corpus = [P × (1 + i)ⁿ] + [PMT × (((1 + i)ⁿ - 1) / i) × (1 + i)]

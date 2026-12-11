@@ -1,5 +1,6 @@
 import { render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { FinanceProvider } from '../src/context/FinanceContext';
 import Transactions from '../src/pages/Transactions';
 import { exportToCsv } from '../src/utils/exportCsv';
@@ -13,7 +14,7 @@ beforeEach(() => {
 
 test('adds, searches, exports, deletes and restores transactions in the provider', async () => {
   const user = userEvent.setup();
-  render(<FinanceProvider><Transactions /></FinanceProvider>);
+  render(<MemoryRouter><FinanceProvider><Transactions /></FinanceProvider></MemoryRouter>);
 
   for (const [description, amount] of [['Pizza lunch', '500'], ['Apartment rent', '8000']]) {
     await user.type(screen.getByLabelText('Description'), description);
@@ -41,7 +42,7 @@ test('adds, searches, exports, deletes and restores transactions in the provider
 
 test('returns to page one when a filter changes', async () => {
   const user = userEvent.setup();
-  render(<FinanceProvider><Transactions /></FinanceProvider>);
+  render(<MemoryRouter><FinanceProvider><Transactions /></FinanceProvider></MemoryRouter>);
   await user.click(screen.getByRole('button', { name: 'Load demo data' }));
   const pages = within(screen.getByRole('navigation', { name: 'Pagination' }));
   await user.click(pages.getByRole('button', { name: 'Page 2' }));

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#bdb5e4" stroke-width="1">
+  <g opacity=".38">
+    <path d="M4 560V214a83 83 0 0 1 166 0v346zM182 560V142a118 118 0 0 1 236 0v418zM430 560V214a83 83 0 0 1 166 0v346z"/>
+    <path d="M4 577h224m144 0h224M270 577h60"/>
+  </g>
+  <path fill="#cbc4ef" stroke="none" id="spark" d="M88 65q0 22 18 22-18 0-18 22 0-22-18-22 18 0 18-22Z"/>
+  <use href="#spark" x="425"/>
+  <circle cx="300" cy="577" r="4" fill="#cbc4ef"/>
+</svg>

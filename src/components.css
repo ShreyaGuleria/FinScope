@@ -1,0 +1,144 @@
+/* Shared treatments for panels, actions and form elements. */
+:root :is(.btn-primary, .btn-hero-primary, .btn-add-quick, .btn-submit, .btn-budget-save, .demo-tour__primary) {
+  min-height: var(--touch-size);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 800;
+}
+
+:root :is(.btn-primary, .btn-hero-primary, .btn-add-quick, .btn-submit, .btn-budget-save, .demo-tour__primary):hover:not(:disabled) {
+  background: var(--color-primary-light);
+  color: var(--color-on-primary);
+}
+
+:root :is(.btn-secondary, .btn-hero-secondary, .btn-view-all, .btn-cancel, .btn-budget-cancel, .not-found__link) {
+  min-height: var(--touch-size);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+}
+
+:root :is(.btn-secondary, .btn-hero-secondary, .btn-view-all, .btn-cancel, .btn-budget-cancel, .not-found__link):hover {
+  border-color: var(--color-primary-light);
+  color: var(--color-primary-light);
+}
+
+:root :is(.btn-secondary, .btn-hero-secondary, .btn-view-all, .btn-cancel, .btn-budget-cancel,
+  .btn-primary, .btn-hero-primary, .btn-add-quick, .btn-submit, .btn-budget-save, .demo-tour__primary):active {
+  transform: translateY(1px);
+}
+
+:root :is(.btn-primary, .btn-hero-primary, .btn-add-quick, .btn-submit, .btn-budget-save, .demo-tour__primary):disabled {
+  opacity: 0.56;
+}
+
+:root :is(.btn-export, .btn-demo, .btn-clear, .btn-reset-filters, .undo-bar__btn,
+  .budget-card__edit-btn, .btn-budget-remove, .btn-preset, .btn-year-pill, .btn-swap,
+  .pagination__btn, .toast__close, .currency-widget__retry, .simulator-tab) {
+  min-height: var(--touch-size);
+  min-width: var(--touch-size);
+  border-radius: var(--radius-md);
+}
+
+:root :is(.transaction-card__edit-btn, .transaction-card__delete-btn, .toast__close) {
+  min-height: var(--touch-size);
+  min-width: var(--touch-size);
+}
+
+:root :is(.dashboard-chart-card, .dashboard-card-section,
+  .transactions-form, .filter-card, .empty-state-card, .budgets-summary-card,
+  .summary-card-table, .summary-card-categories, .simulator-card, .stat-card, .chart-card,
+  .formula-explainer-card, .modal-panel, .toast, .demo-tour) {
+  border-radius: var(--radius-lg);
+  border-color: var(--color-surface-border);
+  background-color: var(--color-surface);
+}
+
+:root :is(.main-content, .modal-panel, .sidebar) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: var(--touch-size);
+  min-width: 0;
+  max-width: 100%;
+  background-color: var(--color-field);
+  border-radius: var(--radius-md);
+  font-variant-numeric: tabular-nums;
+}
+
+:root :is(.main-content, .modal-panel, .sidebar) :is(input, select, textarea)::placeholder {
+  color: var(--color-text-dim);
+  opacity: 1;
+}
+
+:root :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  :root :is(.main-content, .modal-panel, .sidebar) :is(input, select, textarea) {
+    width: 100%;
+    font-size: 1rem;
+  }
+}
+
+.main-content :is(.dashboard-title, .transactions-title, .budgets-title, .summary-title, .simulator-title) {
+  font: 600 var(--type-page)/1.15 var(--font-base);
+  letter-spacing: -0.055em;
+  margin-bottom: var(--spacing-sm);
+}
+
+.main-content :is(.summary-card, .dashboard-chart-card, .stat-card, .budget-card) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:root .modal-panel, :root .toast, :root .demo-tour { box-shadow: var(--shadow-lg); }
+:root button { min-width: var(--touch-size); min-height: var(--touch-size); }
+
+/* Keep the artwork local to the heading so it never sits behind financial data. */
+.main-content :is(.dashboard-header, .transactions-header, .budgets-header, .summary-header, .simulator-header),
+.not-found {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-md);
+  text-align: center;
+  min-height: clamp(12rem, 19vw, 16rem);
+  padding-block: var(--spacing-lg);
+}
+
+.main-content :is(.dashboard-header, .transactions-header, .budgets-header, .summary-header, .simulator-header)::before,
+.not-found::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--artwork) center / contain no-repeat;
+  opacity: .27;
+  mix-blend-mode: screen;
+}
+
+.main-content :is(.dashboard-header__actions, .transactions-header-actions, .simulator-tabs) {
+  justify-content: center;
+  max-width: 100%;
+}
+
+.main-content :is(.dashboard-subtitle, .transactions-subtitle, .budgets-subtitle, .summary-subtitle, .simulator-subtitle) {
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.not-found {
+  min-height: 100dvh;
+  padding-inline: var(--gutter);
+}
+
+.not-found::before { inset-block: 15%; }
+.not-found__link { display: inline-flex; align-items: center; padding-inline: var(--spacing-md); }

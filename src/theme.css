@@ -1,0 +1,77 @@
+/* Twilight palette. RGB values support transparent tints without new hues. */
+:root {
+  --primary-rgb: 195 187 255;
+  --income-rgb: 124 206 183;
+  --expense-rgb: 242 143 140;
+  --savings-rgb: 175 196 217;
+  --cyan-rgb: 183 213 241;
+  --warning-rgb: 255 203 125;
+  --border-rgb: 190 188 219;
+  --shadow-rgb: 12 6 29;
+  --surface-rgb: 19 19 25;
+
+  --color-primary: rgb(var(--primary-rgb)); /* Periwinkle actions */
+  --color-primary-light: #dedaff;
+  --color-primary-dark: #867bc3;
+  --color-on-primary: #111021;
+  --color-secondary: rgb(var(--income-rgb)); /* Income */
+  --color-secondary-light: #97f1d2;
+  --color-secondary-dark: #17634e;
+  --color-success: var(--color-secondary);
+  --color-danger: rgb(var(--expense-rgb)); /* Expenses and errors */
+  --color-danger-light: #ffadc0;
+  --color-savings: rgb(var(--savings-rgb)); /* Savings and neutral trends */
+  --color-cyan: rgb(var(--cyan-rgb));
+  --color-warning: rgb(var(--warning-rgb));
+
+  --artwork: url('/bloom.png');
+  --color-background: #070709;
+  --color-surface: rgb(var(--surface-rgb));
+  --color-surface-hover: #20202b;
+  --color-field: #0c0c11;
+  --color-surface-border: rgb(var(--border-rgb) / 0.19);
+  --color-border: rgb(var(--border-rgb) / 0.25);
+  --color-text: #f8f7f4;
+  --color-text-muted: #cdcbd5;
+  --color-text-dim: #aaa8b8;
+  --focus-color: var(--color-cyan);
+  /* Canvas needs resolved colors rather than CSS variable references. */
+  --chart-slate: #766da8;
+  --chart-grid: #30303b;
+  --chart-edge: #131319;
+
+  --font-display: 'Bodoni Moda', 'Times New Roman', serif;
+  --font-base: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --type-page: clamp(2rem, 3.4vw, 3rem);
+  --type-section: clamp(2rem, 4.2vw, 4rem);
+
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  --radius-sm: 6px;
+  --radius-md: var(--radius-sm);
+  --radius-lg: 10px;
+  --radius-xl: var(--radius-lg);
+  --radius-full: var(--radius-sm);
+
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.24);
+  --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.36);
+  --transition-fast: 150ms ease-out;
+  --transition-base: 220ms ease-out;
+  --transition-smooth: 320ms ease-out;
+  --max-width: 1440px;
+  --sidebar-width: clamp(13rem, 18vw, 16.5rem);
+  --gutter: clamp(1rem, 3.2vw, 3rem);
+  --touch-size: 44px;
+}

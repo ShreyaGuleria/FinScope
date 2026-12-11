@@ -191,7 +191,6 @@ export default function Budgets() {
       {/* ── Empty state ── */}
       {setBudgetsCount === 0 && (
         <div className="budgets-empty-state">
-          <div className="budgets-empty-state__icon" aria-hidden="true">💳</div>
           <h2 className="budgets-empty-state__heading">No budgets set yet</h2>
           <p className="budgets-empty-state__text">
             Click <strong>Set budget</strong> on any category below to start tracking your spending.

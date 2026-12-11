@@ -1,3 +1,4 @@
+import { chart } from './chartTheme'
 /**
  * chartData.js
  * Pure utility functions for aggregating financial transaction data
@@ -6,37 +7,36 @@
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * CATEGORY COLOR PALETTE
- * Curated, harmonious color tokens tailored for FinScope's Deep Space Navy theme.
  * ───────────────────────────────────────────────────────────────────────────── */
 export const CATEGORY_COLORS = {
-  'Food & Dining': '#f59e0b', // Amber 500
-  'Salary & Paycheck': '#10b981', // Emerald 500
-  'Housing & Rent': '#3b82f6', // FinScope Blue 500
-  'Utilities & Bills': '#06b6d4', // Cyan 500
-  Shopping: '#ec4899', // Pink 500
-  Entertainment: '#8b5cf6', // Purple 500
-  Investments: '#14b8a6', // Teal 500
-  Other: '#64748b', // Slate 500
+  'Food & Dining': chart.lavender,
+  'Salary & Paycheck': chart.slate,
+  'Housing & Rent': chart.ice,
+  'Utilities & Bills': chart.slate,
+  Shopping: chart.ice,
+  Entertainment: chart.lavender,
+  Investments: chart.ice,
+  Other: chart.slate,
 };
 
 /**
  * Fallback palette used when a category doesn't have an explicit entry above.
  */
 const FALLBACK_PALETTE = [
-  '#3b82f6',
-  '#10b981',
-  '#f59e0b',
-  '#ec4899',
-  '#8b5cf6',
-  '#06b6d4',
-  '#f43f5e',
-  '#64748b',
-  '#14b8a6',
-  '#f97316',
+  chart.ice,
+  chart.slate,
+  chart.lavender,
+  chart.ice,
+  chart.lavender,
+  chart.slate,
+  chart.lavender,
+  chart.slate,
+  chart.ice,
+  chart.lavender,
 ];
 
 /**
- * Returns an array of background hex colors corresponding to the given category labels.
+ * Returns an array of background colors corresponding to the given category labels.
  * @param {string[]} labels Array of category names
  * @returns {string[]} Array of color codes
  */
@@ -96,7 +96,7 @@ export function getLastNMonths(count = 6, referenceDate = new Date()) {
  *
  * @param {Array} transactions Array of transaction objects
  * @param {Date} [referenceDate] Date used to define the "current" month (default: now)
- * @returns {{ labels: string[], data: number[], total: number, currentMonthLabel: string }}
+ * @returns {{ labels: string[], data: number[], total: number, currentMonthLabel: string, currentMonthKey: string }}
  */
 export function getCategorySpendingCurrentMonth(transactions, referenceDate = new Date()) {
   const currentYear = referenceDate.getFullYear();
@@ -108,7 +108,7 @@ export function getCategorySpendingCurrentMonth(transactions, referenceDate = ne
   });
 
   if (!Array.isArray(transactions) || transactions.length === 0) {
-    return { labels: [], data: [], total: 0, currentMonthLabel };
+    return { labels: [], data: [], total: 0, currentMonthLabel, currentMonthKey };
   }
 
   const categoryTotals = {};
@@ -138,6 +138,7 @@ export function getCategorySpendingCurrentMonth(transactions, referenceDate = ne
     data: sortedCategories.map(([, amt]) => Math.round(amt * 100) / 100),
     total: Math.round(totalSpending * 100) / 100,
     currentMonthLabel,
+    currentMonthKey,
   };
 }
 

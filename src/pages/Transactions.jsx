@@ -1,22 +1,13 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import Pagination from '../components/Pagination';
 import useDebounce from '../hooks/useDebounce';
 import TransactionCard from '../components/TransactionCard';
 import { useFinance } from '../context/FinanceContext';
 import { exportToCsv } from '../utils/exportCsv';
 import { suggestCategory } from '../utils/categorize';
+import { CATEGORIES } from '../utils/categories';
 import './Transactions.css';
-
-const CATEGORIES = [
-  'Food & Dining',
-  'Salary & Paycheck',
-  'Housing & Rent',
-  'Utilities & Bills',
-  'Shopping',
-  'Entertainment',
-  'Investments',
-  'Other',
-];
 
 const PAGE_SIZE = 10;
 
@@ -57,7 +48,14 @@ export default function Transactions() {
   const debouncedSearch = useDebounce(searchTerm);
   const searchQuery = searchTerm.trim() ? debouncedSearch.trim().toLowerCase() : '';
   const [typeFilter, setTypeFilter]       = useState('All');
-  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { hash } = useLocation();
+  const filterPanel = useRef(null);
+  const filterCategories = useMemo(() => [...new Set([
+    ...CATEGORIES, ...transactions.map((transaction) => transaction.category || 'Other'),
+  ])], [transactions]);
+  const requestedCategory = searchParams.get('category');
+  const categoryFilter = filterCategories.includes(requestedCategory) ? requestedCategory : '';
   const [dateFrom, setDateFrom]           = useState('');
   const [dateTo, setDateTo]               = useState('');
   const [sortOrder, setSortOrder]         = useState('newest');
@@ -71,6 +69,17 @@ export default function Transactions() {
   useEffect(() => {
     if (deletedItem) return () => clearTimeout(deletedItem.timerId);
   }, [deletedItem]);
+
+  useEffect(() => {
+    if (hash === '#transaction-filters') filterPanel.current?.focus();
+  }, [hash]);
+
+  function setCategoryFilter(category) {
+    const next = new URLSearchParams(searchParams);
+    if (category) next.set('category', category);
+    else next.delete('category');
+    setSearchParams(next, { replace: true });
+  }
 
   function changeFilter(setValue) {
     return (event) => {
@@ -234,7 +243,7 @@ export default function Transactions() {
   const filteredTransactions = useMemo(() => transactions
     .filter((t) => t.description.toLowerCase().includes(searchQuery))
     .filter((t) => typeFilter === 'All' || t.type === typeFilter)
-    .filter((t) => categoryFilter === 'All' || (t.category || 'Other') === categoryFilter)
+    .filter((t) => !categoryFilter || (t.category || 'Other') === categoryFilter)
     .filter((t) => !dateFrom || t.date >= dateFrom)
     .filter((t) => !dateTo   || t.date <= dateTo)
     .sort((a, b) =>
@@ -245,12 +254,12 @@ export default function Transactions() {
 
   /* Any filter is "active" if it's non-default, used to show Reset button */
   const hasActiveFilters =
-    searchTerm || typeFilter !== 'All' || categoryFilter !== 'All' || dateFrom || dateTo;
+    searchTerm || typeFilter !== 'All' || categoryFilter || dateFrom || dateTo;
 
   function resetFilters() {
     setSearchTerm('');
     setTypeFilter('All');
-    setCategoryFilter('All');
+    if (requestedCategory) setCategoryFilter('');
     setDateFrom('');
     setDateTo('');
     setSortOrder('newest');
@@ -419,7 +428,7 @@ export default function Transactions() {
       </form>
 
       {/* ── Filter bar ── */}
-      <div className="filter-card">
+      <div className="filter-card" id="transaction-filters" ref={filterPanel} tabIndex={-1}>
         <div className="filter-grid">
           {/* Text search */}
           <input
@@ -442,8 +451,8 @@ export default function Transactions() {
           {/* Category */}
           <select className="filter-select" value={categoryFilter} aria-label="Filter by category"
                   onChange={changeFilter(setCategoryFilter)}>
-            <option value="All">All Categories</option>
-            {CATEGORIES.map((cat) => (
+            <option value="">All Categories</option>
+            {filterCategories.map((cat) => (
               <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>

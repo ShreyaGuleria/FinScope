@@ -1,9 +1,4 @@
-// TODO: Transactions.jsx should import CATEGORIES from here instead of defining them inline.
-
-/**
- * All transaction categories used across the app.
- * Transactions.jsx defines the same list inline — keep in sync until Leg 4 migrates it.
- */
+/** All transaction categories available when recording a transaction. */
 export const CATEGORIES = [
   'Food & Dining',
   'Salary & Paycheck',

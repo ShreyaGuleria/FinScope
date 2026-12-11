@@ -23,13 +23,13 @@ const KEY_BUDGETS  = 'finscope_budgets';
 /* ─────────────────────────────────────────────
    Initial state hydrated from localStorage
 ───────────────────────────────────────────── */
-function buildInitialState() {
+function buildInitialState(sampleData) {
   try {
     return {
-      transactions: loadTransactions(),
-      currency:     loadFromStorage(KEY_CURRENCY, 'INR'),
+      transactions: sampleData ? buildDemoTransactions() : loadTransactions(),
+      currency:     sampleData ? 'INR' : loadFromStorage(KEY_CURRENCY, 'INR'),
       exchangeRates: null,
-      budgets:      loadFromStorage(KEY_BUDGETS, {}),
+      budgets:      sampleData ? DEMO_BUDGETS : loadFromStorage(KEY_BUDGETS, {}),
       toasts:       [],
       isLoading:    false,
       error:        null,
@@ -128,21 +128,21 @@ const FinanceContext = createContext(null);
 /* ─────────────────────────────────────────────
    Provider
 ───────────────────────────────────────────── */
-export function FinanceProvider({ children }) {
-  const [state, dispatch] = useReducer(financeReducer, undefined, buildInitialState);
+export function FinanceProvider({ children, sampleData = false }) {
+  const [state, dispatch] = useReducer(financeReducer, sampleData, buildInitialState);
 
   /* ── Persist side-effects ── */
   useEffect(() => {
-    saveTransactions(state.transactions);
-  }, [state.transactions]);
+    if (!sampleData) saveTransactions(state.transactions);
+  }, [sampleData, state.transactions]);
 
   useEffect(() => {
-    saveToStorage(KEY_CURRENCY, state.currency);
-  }, [state.currency]);
+    if (!sampleData) saveToStorage(KEY_CURRENCY, state.currency);
+  }, [sampleData, state.currency]);
 
   useEffect(() => {
-    saveToStorage(KEY_BUDGETS, state.budgets);
-  }, [state.budgets]);
+    if (!sampleData) saveToStorage(KEY_BUDGETS, state.budgets);
+  }, [sampleData, state.budgets]);
 
   /* ── Actions ── */
   const dismissToast = useCallback((id) => {

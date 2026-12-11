@@ -4,7 +4,7 @@
 
 .transaction-card {
   background: transparent;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgb(var(--border-rgb) / 0.06);
   padding: 0.875rem 0.625rem;
   display: flex;
   justify-content: space-between;
@@ -20,7 +20,7 @@
 }
 
 .transaction-card:hover {
-  background: rgba(255, 255, 255, 0.025);
+  background: rgb(var(--border-rgb) / 0.025);
 }
 
 .transaction-card__main {
@@ -52,19 +52,19 @@
   font-size: 0.71875rem;
   font-weight: 500;
   color: var(--color-text-muted);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgb(var(--border-rgb) / 0.04);
+  border: 1px solid rgb(var(--border-rgb) / 0.08);
   padding: 0.125rem 0.45rem;
   border-radius: 4px;
 }
 
 .transaction-card__dot {
   color: var(--color-text-dim);
-  font-size: 0.625rem;
+  font-size: var(--font-size-xs);
 }
 
 .transaction-card__date {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-dim);
 }
 
@@ -83,11 +83,11 @@
 }
 
 .transaction-card__amount--income {
-  color: #34d399;
+  color: var(--color-secondary-light);
 }
 
 .transaction-card__amount--expense {
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 /* ── Icon buttons: square, icon-only ── */
@@ -100,36 +100,58 @@
   height: 2rem;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 150ms ease;
+  transition: color 150ms ease, transform 150ms ease;
   flex-shrink: 0;
 }
 
 /* Edit — blue tint, always visible */
 .transaction-card__edit-btn {
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: rgb(var(--primary-rgb) / 0.1);
+  border: 1px solid rgb(var(--primary-rgb) / 0.25);
   color: var(--color-primary-light);
 }
 
 .transaction-card__edit-btn:hover,
 .transaction-card__edit-btn:focus-visible {
-  background: rgba(59, 130, 246, 0.25);
+  background: rgb(var(--primary-rgb) / 0.25);
   border-color: var(--color-primary);
-  color: #fff;
-  outline: none;
+  color: var(--color-text);
+  outline-offset: 3px;
 }
 
 /* Delete — red tint, clearly visible at rest, brighter on hover */
 .transaction-card__delete-btn {
-  background: rgba(244, 63, 94, 0.1);
-  border: 1px solid rgba(244, 63, 94, 0.3);
-  color: #fb7185;
+  background: rgb(var(--expense-rgb) / 0.1);
+  border: 1px solid rgb(var(--expense-rgb) / 0.3);
+  color: var(--color-danger);
 }
 
 .transaction-card__delete-btn:hover,
 .transaction-card__delete-btn:focus-visible {
-  background: rgba(244, 63, 94, 0.25);
+  background: rgb(var(--expense-rgb) / 0.25);
   border-color: var(--color-danger);
-  color: #fff;
-  outline: none;
+  color: var(--color-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .transaction-card {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.9rem;
+  }
+
+  .transaction-card__actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .transaction-card__amount {
+    margin-inline-end: auto;
+  }
+
+  .transaction-card__desc {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 }

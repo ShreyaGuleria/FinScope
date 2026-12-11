@@ -1,3 +1,4 @@
+import { chart } from '../utils/chartTheme'
 import 'chart.js/auto';
 import { Doughnut, Bar, Line } from 'react-chartjs-2';
 
@@ -23,12 +24,13 @@ const FinanceChart = ({
     // Default fallback options if custom options not passed
     const defaultOptions = {
       responsive: true,
+      animation: false,
       maintainAspectRatio: false,
       plugins: {
         legend: {
           position: 'bottom',
           labels: {
-            color: '#94a3b8',
+            color: chart.label,
             font: {
               size: 12,
               family: "'Manrope', sans-serif",
@@ -40,10 +42,10 @@ const FinanceChart = ({
           },
         },
         tooltip: {
-          backgroundColor: 'rgba(11, 21, 48, 0.95)',
-          titleColor: '#ffffff',
-          bodyColor: '#cbd5e1',
-          borderColor: 'rgba(100, 140, 255, 0.2)',
+          backgroundColor: chart.edge,
+          titleColor: chart.text,
+          bodyColor: chart.label,
+          borderColor: chart.grid,
           borderWidth: 1,
           padding: 12,
           titleFont: { family: "'Manrope', sans-serif", weight: 700 },
@@ -69,9 +71,9 @@ const FinanceChart = ({
     datasets: [
       {
         data: [income, expenses],
-        backgroundColor: ['#10b981', '#f43f5e'],
-        borderColor: ['#0b1530', '#0b1530'],
-        borderWidth: 3,
+        backgroundColor: [chart.mint, chart.coral],
+        borderColor: [chart.edge, chart.edge],
+        borderWidth: 2,
         hoverOffset: 6,
       },
     ],
@@ -79,12 +81,13 @@ const FinanceChart = ({
 
   const legacyOptions = {
     responsive: true,
+    animation: false,
     maintainAspectRatio: true,
     plugins: {
       legend: {
         position: 'bottom',
         labels: {
-          color: '#94a3b8',
+          color: chart.label,
           font: {
             size: 13,
             family: "'Manrope', sans-serif",
@@ -104,10 +107,10 @@ const FinanceChart = ({
             return ` ${value.toLocaleString()} (${percentage}%)`;
           },
         },
-        backgroundColor: 'rgba(11, 21, 48, 0.95)',
-        titleColor: '#ffffff',
-        bodyColor: '#cbd5e1',
-        borderColor: 'rgba(100, 140, 255, 0.2)',
+        backgroundColor: chart.edge,
+        titleColor: chart.text,
+        bodyColor: chart.label,
+        borderColor: chart.grid,
         borderWidth: 1,
         padding: 12,
         titleFont: { family: "'Manrope', sans-serif" },
@@ -176,8 +179,8 @@ const FinanceChart = ({
           </p>
           <p
             style={{
-              color: income >= expenses ? '#34d399' : '#f87171',
-              fontFamily: 'var(--font-display)',
+              color: income >= expenses ? chart.mint : chart.coral,
+              fontFamily: 'var(--font-base)',
               fontSize: '1.25rem',
               fontWeight: '500',
               margin: '6px 0 0',
@@ -201,8 +204,8 @@ const FinanceChart = ({
           </p>
           <p
             style={{
-              color: '#a78bfa',
-              fontFamily: 'var(--font-display)',
+              color: chart.ice,
+              fontFamily: 'var(--font-base)',
               fontSize: '1.25rem',
               fontWeight: '500',
               margin: '6px 0 0',
